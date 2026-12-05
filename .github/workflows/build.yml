@@ -1,0 +1,34 @@
+name: Build PodMic Chain plugin
+
+on:
+  workflow_dispatch:
+    inputs:
+      obs_version:
+        description: "OBS Studio version to build against, e.g. 33.0.3 (blank = newest stable). Match Help > About in your OBS."
+        required: false
+        default: ""
+  push:
+    branches: [main, master]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install MinGW-w64 cross compiler
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y gcc-mingw-w64-x86-64
+
+      - name: Test DSP and build plugin
+        env:
+          OBS_VERSION: ${{ inputs.obs_version }}
+        run: bash build.sh "$OBS_VERSION"
+
+      - name: Upload plugin
+        uses: actions/upload-artifact@v4
+        with:
+          name: podmic-chain-windows-x64
+          path: dist
+          if-no-files-found: error
